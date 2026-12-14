@@ -6,12 +6,16 @@
     <title>Ficha de Cadastro - CNES</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <style>
-        /* ===== RESET E BASE ===== */
-        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        /* ============================================================
+           RESET E BASE
+           ============================================================ */
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
         body { background:#f1f1f1; padding:10px; }
-        .container { max-width:1200px; margin:0 auto; background:#fff; border:1px solid #000; border-radius:8px; overflow:hidden; }
+        .container { max-width:1600px; margin:0 auto; background:#fff; border:1px solid #000; border-radius:8px; overflow:hidden; }
 
-        /* ===== HEADER ===== */
+        /* ============================================================
+           HEADER — layout normal
+           ============================================================ */
         .header { border-bottom:2px solid #003c7d; }
         .header-top { display:flex; align-items:center; justify-content:space-between; padding:10px 15px; flex-wrap:wrap; gap:10px; }
         .logo-esquerda img, .logo-direita img { height:60px; }
@@ -21,25 +25,54 @@
         .titulo { background:#003c7d; color:#fff; padding:8px 10px; font-size:clamp(14px,2.5vw,17px); font-weight:bold; text-align:center; }
         .info-versao { display:flex; flex-wrap:wrap; justify-content:space-between; padding:8px 15px; border-top:1px solid #ccc; font-size:clamp(11px,1.6vw,13px); gap:8px; }
 
-        /* ===== SEÇÃO ===== */
+        /* ============================================================
+           SEÇÕES — normal
+           ============================================================ */
         .section-title { background:#003c7d; color:#fff; padding:5px 15px; font-weight:bold; }
 
-        /* ===== TABELAS ===== */
+        /* ============================================================
+           TABELAS GENÉRICAS — normal (só input/select menor)
+           ============================================================ */
         table { width:100%; border-collapse:collapse; }
         td, th { border:1px solid #b9c3d0; padding:6px 8px; font-size:clamp(11px,1.6vw,13px); vertical-align:middle; word-break:break-word; }
-        input, select { width:100%; border:none; outline:none; padding:4px 2px; font-size:clamp(11px,1.5vw,13px); background:transparent; min-height:28px; box-sizing:border-box; }
-        select { background:white; border:1px solid #ccc; border-radius:2px; height:28px; }
+
+        /* ⬇️ AQUI: campos de digitação mais baixos */
+        input, select {
+            width:100%;
+            border:none;
+            outline:none;
+            padding:2px 2px;             /* ← reduzido de 4px 2px */
+            font-size:clamp(11px,1.5vw,13px);
+            background:transparent;
+            min-height:22px;              /* ← reduzido de 28px */
+            box-sizing:border-box;
+        }
+        select { background:white; border:1px solid #ccc; border-radius:2px; height:22px; }  /* ← reduzido de 28px */
         input:focus, select:focus { background:#fff8d8; }
 
+        /* ============================================================
+           TABELA DE PROFISSIONAIS — largura ampliada, altura de campos menor
+           ============================================================ */
         .profissionais { width:100%; display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-        .profissionais table { min-width:1000px; width:100%; }
-        .profissionais th { background:#dbe5f1; text-align:center; }
-        .profissionais td:nth-child(3) { min-width:180px; }
-        .profissionais td:nth-child(3) input { min-width:170px; }
-        .profissionais td:nth-child(4) { min-width:140px; }
-        .profissionais td:nth-child(4) input { min-width:130px; }
+        .profissionais table { min-width:1440px; width:100%; }
+        .profissionais th { background:#dbe5f1; text-align:center; white-space:nowrap; }
 
-        /* ===== COLUNA AÇÃO DESTAQUE ===== */
+        /* Larguras mínimas por coluna */
+        .profissionais td:nth-child(1)  { min-width:45px;  text-align:center; white-space:nowrap; }
+        .profissionais td:nth-child(2)  { min-width:105px; }
+        .profissionais td:nth-child(3)  { min-width:190px; }
+        .profissionais td:nth-child(4)  { min-width:140px; }
+        .profissionais td:nth-child(5)  { min-width:200px; }   /* CBO */
+        .profissionais td:nth-child(6)  { min-width:130px; }   /* Conselho */
+        .profissionais td:nth-child(7)  { min-width:50px;  }   /* UF */
+        .profissionais td:nth-child(8)  { min-width:180px; }   /* Cargo/Função */
+        .profissionais td:nth-child(9)  { min-width:160px; }   /* Tipo de Vínculo */
+        .profissionais td:nth-child(10) { min-width:70px;  }   /* Carga Horária */
+        .profissionais td:nth-child(11) { min-width:160px; }   /* Setor/Equipe */
+
+        /* ============================================================
+           COLUNA AÇÃO (destaque)
+           ============================================================ */
         .profissionais th:nth-child(2) { background:#cce0ff; color:#003c7d; font-weight:bold; }
         .profissionais td:nth-child(2) { background:#f0f8ff; }
         .profissionais td:nth-child(2) select {
@@ -50,7 +83,52 @@
         }
         .profissionais td:nth-child(2) select:focus { background:#ffeaa7 !important; }
 
-        /* ===== DESTAQUE PARA O CAMPO CNES APÓS SELEÇÃO ===== */
+        /* ============================================================
+           COLUNA CONSELHO + Nº REGISTRO (integrado)
+           ============================================================ */
+        .conselho-wrap { display:flex; flex-direction:column; gap:3px; }
+        .conselho-wrap .prof-conselho {
+            background:white;
+            border:1px solid #ccc;
+            border-radius:2px;
+            height:22px;                       /* ← reduzido de 28px */
+            width:100%;
+            font-size:clamp(10px,1.3vw,12px);
+            padding:0 2px;
+        }
+        .registro-wrap { display:none; animation:fadeIn 0.2s ease-in; }
+        .registro-wrap.show { display:block; }
+        .prof-registro {
+            width:100%;
+            border:1px solid #ccc;
+            border-radius:2px;
+            background:#fff;
+            padding:2px 4px;
+            font-size:clamp(10px,1.2vw,12px);
+            height:22px;                       /* ← reduzido de 26px */
+            outline:none;
+            box-sizing:border-box;
+            font-weight:600;
+            color:#003c7d;
+        }
+        .prof-registro:focus {
+            background:#fff8d8;
+            border-color:#003c7d;
+            box-shadow:0 0 0 2px rgba(0,60,125,0.15);
+        }
+        .prof-registro::placeholder {
+            color:#999;
+            font-weight:normal;
+            font-size:clamp(10px,1.2vw,11px);
+        }
+        @keyframes fadeIn {
+            from { opacity:0; transform:translateY(-4px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        /* ============================================================
+           DESTAQUE CNES SELECIONADO
+           ============================================================ */
         #cnes.unidade-selecionada {
             background:#e6f7ff !important;
             border:2px solid #1890ff !important;
@@ -59,22 +137,27 @@
             color:#003c7d;
         }
 
-        /* ===== REGRAS DE ATUALIZAÇÃO ===== */
+        /* ============================================================
+           REGRAS DE ATUALIZAÇÃO MENSAL — normal
+           ============================================================ */
         .regras-container { padding:15px 20px; background:#f0f7ff; border-bottom:2px solid #003c7d; }
         .regras-container h4 { color:#003c7d; margin-bottom:10px; display:flex; align-items:center; gap:8px; font-size:clamp(14px,1.8vw,16px); }
         .regras-container ul { list-style:none; padding:0; display:flex; flex-direction:column; gap:4px; }
         .regras-container ul li { font-size:clamp(12px,1.4vw,14px); padding:4px 0; border-bottom:1px dashed #d0e0f0; display:flex; align-items:flex-start; gap:8px; }
         .regras-container ul li i { color:#28a745; margin-top:3px; min-width:16px; }
 
-        /* ===== BOTÕES ===== */
+        /* ============================================================
+           BOTÕES DE AÇÃO — normal
+           ============================================================ */
         .acoes { padding:15px; text-align:center; display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
         button { padding:8px 16px; border:none; background:#003c7d; color:#fff; cursor:pointer; border-radius:4px; font-weight:bold; font-size:clamp(12px,1.6vw,14px); transition:0.2s; min-width:120px; }
         button:hover { opacity:0.9; }
         .btn-enviar { background:#28a745; }
         .btn-enviar:hover { background:#218838; }
         .btn-enviar:disabled { background:#6c757d; cursor:not-allowed; opacity:0.7; }
+        .btn-limpar { background:#dc3545 !important; }
+        .btn-limpar:hover { background:#a71d2a !important; opacity:1 !important; }
 
-        /* ===== BOTÃO EXCLUIR LINHA (×) ===== */
         button.btn-icon {
             min-width:auto !important;
             padding:0 4px !important;
@@ -94,37 +177,28 @@
             color:#800 !important;
             opacity:1 !important;
         }
-        .num-linha {
-            display:inline-block;
-            min-width:14px;
-            font-weight:bold;
-        }
+        .num-linha { display:inline-block; min-width:14px; font-weight:bold; }
 
-        /* ===== BOTÃO APAGAR TODOS ===== */
-        .btn-limpar {
-            background:#dc3545 !important;
-        }
-        .btn-limpar:hover {
-            background:#a71d2a !important;
-            opacity:1 !important;
-        }
-
-        /* ===== RODAPÉ ===== */
+        /* ============================================================
+           RODAPÉ — normal
+           ============================================================ */
         .rodape { border-top:2px solid #003c7d; padding:15px 20px; text-align:center; font-size:clamp(11px,1.4vw,13px); color:#444; background:#f9fafc; line-height:1.6; }
         .rodape strong { color:#003c7d; }
         .rodape .dev { font-weight:bold; color:#003c7d; margin-bottom:4px; }
         .rodape .dados-semusa { font-size:clamp(10px,1.2vw,12px); color:#555; }
 
-        /* ===== COMBOBOX CUSTOM ===== */
+        /* ============================================================
+           COMBOBOX DE UNIDADE — normal (só campo mais baixo)
+           ============================================================ */
         .custom-select { position:relative; width:100%; }
         .custom-select .select-display {
             width:100%;
             border:1px solid #ccc;
             border-radius:2px;
             background-color:#fff8d8 !important;
-            padding:4px 26px 4px 8px;
+            padding:2px 22px 2px 6px;         /* ← reduzido de 4px 26px 4px 8px */
             font-size:clamp(11px,1.5vw,13px);
-            min-height:28px;
+            min-height:22px;                   /* ← reduzido de 28px */
             cursor:pointer;
             display:flex;
             align-items:center;
@@ -138,8 +212,7 @@
             display:none;
             position:absolute;
             top:calc(100% + 2px);
-            left:0;
-            right:0;
+            left:0; right:0;
             max-height:220px;
             overflow-y:auto;
             background:#fff;
@@ -150,8 +223,7 @@
         }
         .custom-select .dropdown.open { display:block; }
         .custom-select .dropdown .search-box {
-            position:sticky;
-            top:0;
+            position:sticky; top:0;
             background:#fff8d8;
             padding:4px 6px;
             border-bottom:1px solid #eee;
@@ -160,13 +232,13 @@
             width:100%;
             border:1px solid #ccc;
             border-radius:2px;
-            padding:4px 6px;
+            padding:2px 5px;                   /* ← reduzido de 4px 6px */
             font-size:clamp(11px,1.5vw,13px);
             background:#fff;
-            min-height:28px;
+            min-height:22px;                   /* ← reduzido de 28px */
         }
         .custom-select .dropdown .option {
-            padding:4px 8px;
+            padding:4px 8px;                   /* normal */
             cursor:pointer;
             font-size:clamp(11px,1.5vw,13px);
             white-space:nowrap;
@@ -177,13 +249,15 @@
         .custom-select .dropdown .option:hover { background:#dbe5f1; }
         .custom-select .dropdown .option.disabled { background:#f0f0f0; color:#999; cursor:default; }
 
-        /* ===== CAMPO CARGA HORÁRIA ===== */
+        /* ============================================================
+           CAMPO CARGA HORÁRIA — altura menor
+           ============================================================ */
         .prof-carga {
             background:white !important;
             border:1px solid #ccc !important;
             border-radius:2px !important;
-            height:28px !important;
-            padding:2px 6px !important;
+            height:22px !important;            /* ← reduzido de 28px */
+            padding:2px 4px !important;        /* ← reduzido de 2px 6px */
             font-size:clamp(11px,1.5vw,13px) !important;
             width:100% !important;
             box-sizing:border-box !important;
@@ -192,52 +266,66 @@
         .prof-carga:focus { background-color:#fff8d8 !important; }
         .prof-carga::placeholder { color:#aaa; font-size:clamp(11px,1.5vw,13px); }
 
-        /* ============================================================ */
-        /* ===== IMPRESSÃO ===== */
-        /* ============================================================ */
+        /* ============================================================
+           IMPRESSÃO — compacta (para caber em paisagem)
+           ============================================================ */
         @media print {
             .unidade-selector, .regras-container, .acoes, .rodape, .info-versao,
             #customSelectContainer, .seletor-unidade, .busca-container,
             .diagnostico, .status-conexao, #btnAdicionar, #btnLimpar, #btnEnviar,
             .btn-excluir-linha, .btn-icon { display:none !important; }
             #tipoUnidade { display:none !important; }
-            @page { size:landscape; margin:0.8cm; }
+            @page { size:landscape; margin:0.6cm; }
             body { background:white !important; padding:0 !important; margin:0 !important; }
             .container { max-width:100% !important; border:none !important; border-radius:0 !important; box-shadow:none !important; }
-            .header { border-bottom:2px solid #003c7d !important; margin-bottom:8px !important; }
-            .header-top { padding:4px 10px !important; }
-            .logo-esquerda img, .logo-direita img { height:40px !important; }
-            .titulos h2 { font-size:15px !important; margin-bottom:0 !important; }
-            .titulos h3 { font-size:11px !important; }
-            .titulo { font-size:13px !important; padding:4px 10px !important; background:#003c7d !important; color:white !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
-            .section-title { background:#003c7d !important; color:white !important; padding:4px 12px !important; font-size:13px !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; display:block !important; }
-            .container>table:first-of-type { display:table !important; width:100% !important; border-collapse:collapse !important; margin-bottom:8px !important; }
-            .container>table:first-of-type td { border:1px solid #000 !important; padding:4px 10px !important; font-size:12px !important; background:white !important; vertical-align:middle !important; }
+            .header { border-bottom:2px solid #003c7d !important; margin-bottom:4px !important; }
+            .header-top { padding:3px 8px !important; }
+            .logo-esquerda img, .logo-direita img { height:36px !important; }
+            .titulos h2 { font-size:14px !important; margin-bottom:0 !important; }
+            .titulos h3 { font-size:10px !important; }
+            .titulo { font-size:12px !important; padding:3px 10px !important; background:#003c7d !important; color:white !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+            .section-title { background:#003c7d !important; color:white !important; padding:2px 10px !important; font-size:12px !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; display:block !important; }
+            .container>table:first-of-type { display:table !important; width:100% !important; border-collapse:collapse !important; margin-bottom:4px !important; }
+            .container>table:first-of-type td { border:1px solid #000 !important; padding:3px 8px !important; font-size:11px !important; background:white !important; vertical-align:middle !important; }
             .container>table:first-of-type input { border:none !important; background:transparent !important; font-size:inherit !important; color:#000 !important; padding:0 !important; font-weight:bold !important; width:100% !important; }
             .container>table:first-of-type td:last-child { display:none !important; }
             .container>table:first-of-type td:first-child { width:100% !important; }
-            .profissionais { overflow-x:visible !important; margin-top:5px !important; }
-            .profissionais table { min-width:100% !important; width:100% !important; font-size:11px !important; border-collapse:collapse !important; table-layout:fixed !important; }
-            .profissionais th, .profissionais td { padding:4px 8px !important; border:1px solid #000 !important; vertical-align:middle !important; word-wrap:break-word !important; overflow-wrap:break-word !important; }
+
+            .profissionais { overflow-x:visible !important; margin-top:3px !important; }
+            .profissionais table { min-width:100% !important; width:100% !important; font-size:10px !important; border-collapse:collapse !important; table-layout:fixed !important; }
+            .profissionais th, .profissionais td { padding:2px 5px !important; border:1px solid #000 !important; vertical-align:middle !important; word-wrap:break-word !important; overflow-wrap:break-word !important; }
             .profissionais th { background:#dbe5f1 !important; color:#000 !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; font-weight:bold !important; text-align:center !important; }
             .profissionais td { background:white !important; }
             .profissionais th:nth-child(2) { background:#cce0ff !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
             .profissionais td:nth-child(2) { background:#f0f8ff !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
-            .profissionais th:nth-child(1) { width:4%; }
-            .profissionais th:nth-child(2) { width:7%; }
-            .profissionais th:nth-child(3) { width:14%; }
-            .profissionais th:nth-child(4) { width:9%; }
-            .profissionais th:nth-child(5) { width:7%; }
-            .profissionais th:nth-child(6) { width:6%; }
-            .profissionais th:nth-child(7) { width:7%; }
-            .profissionais th:nth-child(8) { width:4%; }
-            .profissionais th:nth-child(9) { width:10%; }
-            .profissionais th:nth-child(10) { width:8%; }
-            .profissionais th:nth-child(11) { width:5%; }
-            .profissionais th:nth-child(12) { width:9%; }
-            .profissionais input, .profissionais select { border:none !important; background:transparent !important; padding:0 !important; min-height:auto !important; height:auto !important; font-size:inherit !important; color:#000 !important; -webkit-appearance:none !important; appearance:none !important; background-image:none !important; box-shadow:none !important; outline:none !important; width:100% !important; text-align:left !important; font-weight:normal !important; line-height:1.3 !important; }
+
+            .profissionais th:nth-child(1)  { width:4%;  }
+            .profissionais th:nth-child(2)  { width:6%;  }
+            .profissionais th:nth-child(3)  { width:13%; }
+            .profissionais th:nth-child(4)  { width:9%;  }
+            .profissionais th:nth-child(5)  { width:11%; }
+            .profissionais th:nth-child(6)  { width:7%;  }
+            .profissionais th:nth-child(7)  { width:4%;  }
+            .profissionais th:nth-child(8)  { width:14%; }
+            .profissionais th:nth-child(9)  { width:12%; }
+            .profissionais th:nth-child(10) { width:6%;  }
+            .profissionais th:nth-child(11) { width:14%; }
+
+            .profissionais input, .profissionais select {
+                border:none !important; background:transparent !important;
+                padding:0 !important; min-height:auto !important; height:auto !important;
+                font-size:inherit !important; color:#000 !important;
+                -webkit-appearance:none !important; appearance:none !important;
+                background-image:none !important; box-shadow:none !important;
+                outline:none !important; width:100% !important;
+                text-align:left !important; font-weight:normal !important; line-height:1.25 !important;
+            }
             .profissionais select { background:transparent !important; border:none !important; padding-right:0 !important; }
             .profissionais select option { display:none !important; }
+
+            .conselho-wrap { display:block !important; }
+            .registro-wrap.show { display:block !important; margin-top:1px !important; }
+
             .prof-carga::-webkit-calendar-picker-indicator { opacity:0 !important; display:none !important; }
             .profissionais input:focus, .profissionais select:focus { background:transparent !important; }
             .profissionais tr { page-break-inside:avoid !important; }
@@ -305,23 +393,22 @@
         <table>
             <thead>
                 <tr>
-                    <th style="width:40px;">Nº</th>
-                    <th style="min-width:100px;">Ação</th>
-                    <th style="min-width:180px;">Nome Completo</th>
+                    <th style="width:45px;">Nº</th>
+                    <th style="min-width:105px;">Ação</th>
+                    <th style="min-width:190px;">Nome Completo</th>
                     <th style="min-width:140px;">
-                        <select id="headerIdTipo" style="width:100%; border:1px solid #ccc; border-radius:2px; background:white; height:28px; font-size:clamp(10px,1.2vw,12px); padding:0 2px;">
+                        <select id="headerIdTipo" style="width:100%; border:1px solid #ccc; border-radius:2px; background:white; height:22px; font-size:clamp(10px,1.2vw,12px); padding:0 2px;">
                             <option value="CPF">CPF</option>
                             <option value="CNS">CNS</option>
                         </select>
                     </th>
-                    <th>CBO</th>
-                    <th>Conselho</th>
-                    <th>Nº Registro</th>
-                    <th>UF</th>
-                    <th>Cargo/Função</th>
-                    <th>Tipo de Vínculo</th>
-                    <th>Carga Hor.</th>
-                    <th>Setor/Equipe</th>
+                    <th style="min-width:200px;">CBO</th>
+                    <th style="min-width:130px;">Conselho</th>
+                    <th style="min-width:50px;">UF</th>
+                    <th style="min-width:180px;">Cargo/Função</th>
+                    <th style="min-width:160px;">Tipo de Vínculo</th>
+                    <th style="min-width:70px;">Carga Hor.</th>
+                    <th style="min-width:160px;">Setor/Equipe</th>
                 </tr>
             </thead>
             <tbody id="tbodyProfissionais"></tbody>
@@ -356,7 +443,7 @@
     const TABLE_SOLICITACOES = 'solicitacoes';
 
     // ================================================================
-    // VALIDAÇÃO DE NOME – VERSÃO MAIS SEGURA
+    // VALIDAÇÃO DE NOME
     // ================================================================
     function isNomeSuspeito(nome) {
         if (!nome || typeof nome !== 'string') return true;
@@ -369,8 +456,7 @@
             'anonimo', 'anônimo', 'usuario', 'usuário', 'sem nome',
             'nome', 'indefinido', 'desconhecido', 'naoinformado'
         ];
-        const lower = str.toLowerCase();
-        if (blacklist.includes(lower)) return true;
+        if (blacklist.includes(str.toLowerCase())) return true;
 
         if (!/^[a-zA-ZÀ-ÖØ-öø-ÿ'\- ]+$/.test(str)) return true;
 
@@ -380,7 +466,6 @@
 
         const semAcentos = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s/g, '').toLowerCase();
         if (semAcentos.length < 3) return true;
-
         if (/^(.)\1+$/.test(semAcentos)) return true;
 
         let crescente = true, decrescente = true;
@@ -390,25 +475,20 @@
             if (diff !== -1) decrescente = false;
         }
         if (crescente || decrescente) return true;
-
         if (/^(.+?)\1+$/.test(semAcentos)) return true;
 
         const chars = new Set(semAcentos);
         if (chars.size < 3) return true;
 
-        const vogais = /[aeiou]/i;
-        const consoantes = /[bcdfghjklmnpqrstvwxyz]/i;
-        if (!vogais.test(semAcentos) || !consoantes.test(semAcentos)) return true;
+        if (!/[aeiou]/i.test(semAcentos) || !/[bcdfghjklmnpqrstvwxyz]/i.test(semAcentos)) return true;
 
         return false;
     }
 
     // ================================================================
-    // VALIDAÇÃO DE CPF E CNS
+    // VALIDAÇÃO DE CPF / CNS
     // ================================================================
-    function isTodosIguais(numero) {
-        return /^(\d)\1+$/.test(numero);
-    }
+    function isTodosIguais(numero) { return /^(\d)\1+$/.test(numero); }
 
     function isSequenciaLinear(numero) {
         const str = String(numero);
@@ -438,17 +518,13 @@
         if (isSequenciaSuspeita(cpf)) return false;
 
         let soma = 0, resto;
-        for (let i = 1; i <= 9; i++) {
-            soma += parseInt(cpf.substring(i-1, i)) * (11 - i);
-        }
+        for (let i = 1; i <= 9; i++) soma += parseInt(cpf.substring(i-1, i)) * (11 - i);
         resto = (soma * 10) % 11;
         if (resto === 10 || resto === 11) resto = 0;
         if (resto !== parseInt(cpf.substring(9, 10))) return false;
 
         soma = 0;
-        for (let i = 1; i <= 10; i++) {
-            soma += parseInt(cpf.substring(i-1, i)) * (12 - i);
-        }
+        for (let i = 1; i <= 10; i++) soma += parseInt(cpf.substring(i-1, i)) * (12 - i);
         resto = (soma * 10) % 11;
         if (resto === 10 || resto === 11) resto = 0;
         if (resto !== parseInt(cpf.substring(10, 11))) return false;
@@ -458,8 +534,7 @@
             '22222222222', '33333333333', '44444444444', '55555555555',
             '66666666666', '77777777777', '88888888888', '99999999999'
         ];
-        if (invalidos.includes(cpf)) return false;
-        return true;
+        return !invalidos.includes(cpf);
     }
 
     function validarCNS(cns) {
@@ -472,8 +547,7 @@
             '666666666666666', '777777777777777', '888888888888888',
             '999999999999999', '123456789012345', '987654321098765'
         ];
-        if (invalidos.includes(cns)) return false;
-        return true;
+        return !invalidos.includes(cns);
     }
 
     // ================================================================
@@ -599,7 +673,64 @@
     ];
 
     // ================================================================
-    // HTML DAS OPÇÕES DE CBO
+    // CONSELHOS PROFISSIONAIS DA SAÚDE (Regional + Federal)
+    // ================================================================
+    const CONSELHOS_OPTIONS_HTML = `
+        <option value="">Selecione o conselho</option>
+
+        <optgroup label="Biologia">
+            <option value="CRBio">CRBio - Conselho Regional de Biologia (CFBio)</option>
+        </optgroup>
+        <optgroup label="Biomedicina">
+            <option value="CRBM">CRBM - Conselho Regional de Biomedicina (CFBM)</option>
+        </optgroup>
+        <optgroup label="Educação Física">
+            <option value="CREF">CREF - Conselho Regional de Educação Física (CONFEF)</option>
+        </optgroup>
+        <optgroup label="Enfermagem">
+            <option value="COREN">COREN - Conselho Regional de Enfermagem (COFEN)</option>
+        </optgroup>
+        <optgroup label="Farmácia">
+            <option value="CRF">CRF - Conselho Regional de Farmácia (CFF)</option>
+        </optgroup>
+        <optgroup label="Fisioterapia e Terapia Ocupacional">
+            <option value="CREFITO">CREFITO - Conselho Regional de Fisioterapia e Terapia Ocupacional (COFFITO)</option>
+        </optgroup>
+        <optgroup label="Fonoaudiologia">
+            <option value="CREFONO">CREFONO - Conselho Regional de Fonoaudiologia (CFFa)</option>
+        </optgroup>
+        <optgroup label="Medicina">
+            <option value="CRM">CRM - Conselho Regional de Medicina (CFM)</option>
+        </optgroup>
+        <optgroup label="Medicina Veterinária">
+            <option value="CRMV">CRMV - Conselho Regional de Medicina Veterinária (CFMV)</option>
+        </optgroup>
+        <optgroup label="Nutrição">
+            <option value="CRN">CRN - Conselho Regional de Nutricionistas (CFN)</option>
+        </optgroup>
+        <optgroup label="Odontologia">
+            <option value="CRO">CRO - Conselho Regional de Odontologia (CFO)</option>
+        </optgroup>
+        <optgroup label="Psicologia">
+            <option value="CRP">CRP - Conselho Regional de Psicologia (CFP)</option>
+        </optgroup>
+        <optgroup label="Química">
+            <option value="CRQ">CRQ - Conselho Regional de Química (CFQ)</option>
+        </optgroup>
+        <optgroup label="Radiologia">
+            <option value="CONTER">CONTER - Conselho Nacional de Técnicos em Radiologia</option>
+        </optgroup>
+        <optgroup label="Serviço Social">
+            <option value="CRESS">CRESS - Conselho Regional de Serviço Social (CFESS)</option>
+        </optgroup>
+        <optgroup label="Outros">
+            <option value="Não possui">Não possui conselho</option>
+            <option value="Outros">Outros</option>
+        </optgroup>
+    `;
+
+    // ================================================================
+    // CBOs
     // ================================================================
     const CBO_OPTIONS_HTML = `
         <option value="">Selecione o CBO</option>
@@ -836,13 +967,11 @@
     let contadorLinhas = 1;
 
     // ================================================================
-    // FUNÇÕES AUXILIARES
+    // UTILITÁRIOS
     // ================================================================
-    function apenasNumeros(str) {
-        return str.replace(/\D/g, '');
-    }
+    function apenasNumeros(str) { return str.replace(/\D/g, ''); }
 
-    function preencherDadosUnidade(cnes, label) {
+    function preencherDadosUnidade(cnes) {
         const cnesInput = document.getElementById('cnes');
         cnesInput.value = cnes;
         cnesInput.classList.add('unidade-selecionada');
@@ -850,18 +979,39 @@
     }
 
     function preencherCamposObrigatorios(dados) {
-        const obrigatorios = ['nome_profissional', 'cpf', 'cbo', 'conselho', 'registro', 'cnes'];
-        obrigatorios.forEach(campo => {
-            if (!dados[campo] || dados[campo].trim() === '') {
-                dados[campo] = 'N/I';
-            }
+        ['nome_profissional', 'cpf', 'cbo', 'conselho', 'cnes'].forEach(campo => {
+            if (!dados[campo] || dados[campo].trim() === '') dados[campo] = 'N/I';
         });
+        if (dados.conselho && dados.conselho !== 'Não possui' &&
+            (!dados.registro || dados.registro.trim() === '')) {
+            dados.registro = 'N/I';
+        }
         return dados;
     }
 
     function atualizarPlaceholder(campo, tipo) {
-        if (tipo === 'CPF') campo.placeholder = '11 dígitos';
-        else campo.placeholder = '15 dígitos';
+        campo.placeholder = (tipo === 'CPF') ? '11 dígitos' : '15 dígitos';
+    }
+
+    // ================================================================
+    // VISIBILIDADE DINÂMICA DO Nº REGISTRO
+    // ================================================================
+    function toggleRegistro(tr) {
+        const conselho = tr.querySelector('.prof-conselho')?.value || '';
+        const wrap = tr.querySelector('.registro-wrap');
+        const input = tr.querySelector('.prof-registro');
+        if (!wrap || !input) return;
+
+        const deveMostrar = conselho !== '' && conselho !== 'Não possui';
+
+        if (deveMostrar) {
+            wrap.classList.add('show');
+        } else {
+            wrap.classList.remove('show');
+            if (conselho === '' || conselho === 'Não possui') {
+                input.value = '';
+            }
+        }
     }
 
     // ================================================================
@@ -869,35 +1019,37 @@
     // ================================================================
     function salvarCache() {
         try {
-            const cnes = document.getElementById('cnes').value;
             const selectDisplay = document.getElementById('selectDisplay');
             const cnesLabel = selectDisplay.textContent !== 'Selecione a Unidade' ? selectDisplay.textContent : '';
-            const dataEmissao = document.getElementById('dataEmissao').value;
-            const idTipo = document.getElementById('headerIdTipo').value;
-            const linhas = document.querySelectorAll('#tbodyProfissionais tr');
             const profissionais = [];
-            linhas.forEach(tr => {
-                const acao = tr.querySelector('.prof-acao')?.value || 'Inclusão';
-                const nome = tr.querySelector('.prof-nome')?.value || '';
-                const cpf = tr.querySelector('.prof-cpf')?.value || '';
-                const cbo = tr.querySelector('.prof-cbo')?.value || '';
-                const conselho = tr.querySelector('.prof-conselho')?.value || '';
-                const registro = tr.querySelector('.prof-registro')?.value || '';
-                const uf = tr.querySelector('.prof-ufconselho')?.value || '';
-                const cargo = tr.querySelector('.prof-cargo')?.value || '';
-                const vinculo = tr.querySelector('.prof-vinculo')?.value || '';
-                const carga = tr.querySelector('.prof-carga')?.value || '';
-                const setor = tr.querySelector('.prof-setor')?.value || '';
-                profissionais.push({ acao, nome, cpf, cbo, conselho, registro, uf, cargo, vinculo, carga, setor });
+
+            document.querySelectorAll('#tbodyProfissionais tr').forEach(tr => {
+                profissionais.push({
+                    acao: tr.querySelector('.prof-acao')?.value || 'Inclusão',
+                    nome: tr.querySelector('.prof-nome')?.value || '',
+                    cpf: tr.querySelector('.prof-cpf')?.value || '',
+                    cbo: tr.querySelector('.prof-cbo')?.value || '',
+                    conselho: tr.querySelector('.prof-conselho')?.value || '',
+                    registro: tr.querySelector('.prof-registro')?.value || '',
+                    uf: tr.querySelector('.prof-ufconselho')?.value || '',
+                    cargo: tr.querySelector('.prof-cargo')?.value || '',
+                    vinculo: tr.querySelector('.prof-vinculo')?.value || '',
+                    carga: tr.querySelector('.prof-carga')?.value || '',
+                    setor: tr.querySelector('.prof-setor')?.value || ''
+                });
             });
-            const cache = { cnes, cnesLabel, dataEmissao, idTipo, profissionais };
-            localStorage.setItem('ficha_cnes_cache', JSON.stringify(cache));
-        } catch (e) { /* ignora */ }
+
+            localStorage.setItem('ficha_cnes_cache', JSON.stringify({
+                cnes: document.getElementById('cnes').value,
+                cnesLabel: cnesLabel,
+                dataEmissao: document.getElementById('dataEmissao').value,
+                idTipo: document.getElementById('headerIdTipo').value,
+                profissionais: profissionais
+            }));
+        } catch (e) { /* silencioso */ }
     }
 
-    function limparCache() {
-        localStorage.removeItem('ficha_cnes_cache');
-    }
+    function limparCache() { localStorage.removeItem('ficha_cnes_cache'); }
 
     function restaurarCache() {
         const cacheStr = localStorage.getItem('ficha_cnes_cache');
@@ -915,12 +1067,12 @@
                 }
             }
             if (cache.idTipo) document.getElementById('headerIdTipo').value = cache.idTipo;
+
             const tbody = document.getElementById('tbodyProfissionais');
             tbody.innerHTML = '';
             if (cache.profissionais && cache.profissionais.length > 0) {
                 cache.profissionais.forEach(dados => {
-                    const tr = criarLinha(dados);
-                    tbody.appendChild(tr);
+                    tbody.appendChild(criarLinha(dados));
                 });
                 contadorLinhas = cache.profissionais.length + 1;
             } else {
@@ -934,7 +1086,7 @@
     }
 
     // ================================================================
-    // LIMPEZA COMPLETA DO FORMULÁRIO
+    // LIMPEZA TOTAL DO FORMULÁRIO
     // ================================================================
     function limparFormulario() {
         document.getElementById('cnes').value = '';
@@ -943,11 +1095,12 @@
         document.getElementById('selectDisplay').dataset.value = '';
         document.getElementById('tipoUnidade').value = '';
         document.getElementById('dataEmissao').value = new Date().toISOString().split('T')[0];
-        const tbody = document.getElementById('tbodyProfissionais');
-        tbody.innerHTML = '';
+
+        document.getElementById('tbodyProfissionais').innerHTML = '';
         contadorLinhas = 1;
         adicionarLinha();
         limparCache();
+
         const btn = document.getElementById('btnEnviar');
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar';
@@ -959,17 +1112,20 @@
     function criarLinha(dados) {
         const tr = document.createElement('tr');
         const num = contadorLinhas;
-        const acao = dados?.acao || 'Inclusão';
-        const nome = dados?.nome || '';
-        const cpf = dados?.cpf || '';
-        const cbo = dados?.cbo || '';
-        const conselho = dados?.conselho || '';
-        const registro = dados?.registro || '';
-        const uf = dados?.uf || '';
-        const cargo = dados?.cargo || '';
-        const vinculo = dados?.vinculo || '';
-        const carga = dados?.carga || '';
-        const setor = dados?.setor || '';
+
+        const d = {
+            acao: dados?.acao || 'Inclusão',
+            nome: dados?.nome || '',
+            cpf: dados?.cpf || '',
+            cbo: dados?.cbo || '',
+            conselho: dados?.conselho || '',
+            registro: dados?.registro || '',
+            uf: dados?.uf || '',
+            cargo: dados?.cargo || '',
+            vinculo: dados?.vinculo || '',
+            carga: dados?.carga || '',
+            setor: dados?.setor || ''
+        };
 
         tr.innerHTML = `
             <td style="text-align:center; white-space:nowrap;">
@@ -980,47 +1136,60 @@
             </td>
             <td>
                 <select class="prof-acao" style="background:#fff8d8;border:1.5px solid #003c7d;font-weight:bold;color:#003c7d;">
-                    <option value="Inclusão" ${acao === 'Inclusão' ? 'selected' : ''}>Inclusão</option>
-                    <option value="Exclusão" ${acao === 'Exclusão' ? 'selected' : ''}>Exclusão</option>
-                    <option value="Alteração" ${acao === 'Alteração' ? 'selected' : ''}>Alteração</option>
+                    <option value="Inclusão" ${d.acao === 'Inclusão' ? 'selected' : ''}>Inclusão</option>
+                    <option value="Exclusão" ${d.acao === 'Exclusão' ? 'selected' : ''}>Exclusão</option>
+                    <option value="Alteração" ${d.acao === 'Alteração' ? 'selected' : ''}>Alteração</option>
                 </select>
             </td>
-            <td><input type="text" class="prof-nome" placeholder="Nome completo" style="min-width:170px;" value="${nome}" /></td>
-            <td><input type="text" class="prof-cpf" placeholder="11 dígitos" style="min-width:130px;" value="${cpf}" /></td>
+            <td><input type="text" class="prof-nome" placeholder="Nome completo" value="${d.nome}" /></td>
+            <td><input type="text" class="prof-cpf" placeholder="11 dígitos" value="${d.cpf}" /></td>
+            <td><select class="prof-cbo">${CBO_OPTIONS_HTML}</select></td>
             <td>
-                <select class="prof-cbo">${CBO_OPTIONS_HTML}</select>
+                <div class="conselho-wrap">
+                    <select class="prof-conselho">${CONSELHOS_OPTIONS_HTML}</select>
+                    <div class="registro-wrap">
+                        <input type="text" class="prof-registro" placeholder="Nº registro" maxlength="20" value="${d.registro}" />
+                    </div>
+                </div>
             </td>
-            <td><input type="text" class="prof-conselho" placeholder="Conselho" value="${conselho}" /></td>
-            <td><input type="text" class="prof-registro" placeholder="Nº Registro" value="${registro}" /></td>
-            <td><input type="text" class="prof-ufconselho" placeholder="UF" value="${uf}" /></td>
-            <td><input type="text" class="prof-cargo" placeholder="Cargo/Função" value="${cargo}" /></td>
+            <td><input type="text" class="prof-ufconselho" placeholder="UF" value="${d.uf}" /></td>
+            <td><input type="text" class="prof-cargo" placeholder="Cargo/Função" value="${d.cargo}" /></td>
             <td>
                 <select class="prof-vinculo">
                     <option value="">Selecione</option>
-                    <option ${vinculo === 'Efetivo' ? 'selected' : ''}>Efetivo</option>
-                    <option ${vinculo === 'Comissionado' ? 'selected' : ''}>Comissionado</option>
-                    <option ${vinculo === 'Contrato' ? 'selected' : ''}>Contrato</option>
-                    <option ${vinculo === 'Credenciado' ? 'selected' : ''}>Credenciado</option>
-                    <option ${vinculo === 'Estatutário' ? 'selected' : ''}>Estatutário</option>
-                    <option ${vinculo === 'CLT' ? 'selected' : ''}>CLT</option>
-                    <option ${vinculo === 'Contrato Temporário' ? 'selected' : ''}>Contrato Temporário</option>
-                    <option ${vinculo === 'Cooperado' ? 'selected' : ''}>Cooperado</option>
-                    <option ${vinculo === 'Bolsista' ? 'selected' : ''}>Bolsista</option>
-                    <option ${vinculo === 'Bolsa - Aprimora SUS' ? 'selected' : ''}>Bolsa - Aprimora SUS</option>
-                    <option ${vinculo === 'Autônomo' ? 'selected' : ''}>Autônomo</option>
-                    <option ${vinculo === 'Residente' ? 'selected' : ''}>Residente</option>
-                    <option ${vinculo === 'Estagiário' ? 'selected' : ''}>Estagiário</option>
-                    <option ${vinculo === 'Outros' ? 'selected' : ''}>Outros</option>
+                    <option ${d.vinculo === 'Efetivo' ? 'selected' : ''}>Efetivo</option>
+                    <option ${d.vinculo === 'Comissionado' ? 'selected' : ''}>Comissionado</option>
+                    <option ${d.vinculo === 'Contrato' ? 'selected' : ''}>Contrato</option>
+                    <option ${d.vinculo === 'Credenciado' ? 'selected' : ''}>Credenciado</option>
+                    <option ${d.vinculo === 'Estatutário' ? 'selected' : ''}>Estatutário</option>
+                    <option ${d.vinculo === 'CLT' ? 'selected' : ''}>CLT</option>
+                    <option ${d.vinculo === 'Contrato Temporário' ? 'selected' : ''}>Contrato Temporário</option>
+                    <option ${d.vinculo === 'Cooperado' ? 'selected' : ''}>Cooperado</option>
+                    <option ${d.vinculo === 'Bolsista' ? 'selected' : ''}>Bolsista</option>
+                    <option ${d.vinculo === 'Bolsa - Aprimora SUS' ? 'selected' : ''}>Bolsa - Aprimora SUS</option>
+                    <option ${d.vinculo === 'Autônomo' ? 'selected' : ''}>Autônomo</option>
+                    <option ${d.vinculo === 'Residente' ? 'selected' : ''}>Residente</option>
+                    <option ${d.vinculo === 'Estagiário' ? 'selected' : ''}>Estagiário</option>
+                    <option ${d.vinculo === 'Outros' ? 'selected' : ''}>Outros</option>
                 </select>
             </td>
-            <td><input type="text" class="prof-carga" placeholder="Ex: 40h" value="${carga}" /></td>
-            <td><input type="text" class="prof-setor" placeholder="Setor/Equipe" value="${setor}" /></td>
+            <td><input type="text" class="prof-carga" placeholder="Ex: 40h" value="${d.carga}" /></td>
+            <td><input type="text" class="prof-setor" placeholder="Setor/Equipe" value="${d.setor}" /></td>
         `;
 
         const cboSelect = tr.querySelector('.prof-cbo');
-        if (cbo) cboSelect.value = cbo;
+        if (d.cbo) cboSelect.value = d.cbo;
 
-        // Validação do campo NOME (tempo real)
+        const conselhoSelect = tr.querySelector('.prof-conselho');
+        if (d.conselho) conselhoSelect.value = d.conselho;
+
+        toggleRegistro(tr);
+
+        conselhoSelect.addEventListener('change', function() {
+            toggleRegistro(tr);
+            salvarCache();
+        });
+
         const nomeInput = tr.querySelector('.prof-nome');
         nomeInput.addEventListener('input', function() {
             const val = this.value;
@@ -1034,7 +1203,6 @@
             salvarCache();
         });
 
-        // Validação do campo CPF/CNS (tempo real)
         const cpfInput = tr.querySelector('.prof-cpf');
         cpfInput.addEventListener('input', function() {
             this.value = apenasNumeros(this.value);
@@ -1042,8 +1210,9 @@
             const tipo = document.getElementById('headerIdTipo').value;
             let valido = false;
             if (valor.length >= 3) {
-                if (tipo === 'CPF') valido = (valor.length === 11 && validarCPF(valor));
-                else valido = (valor.length === 15 && validarCNS(valor));
+                valido = (tipo === 'CPF')
+                    ? (valor.length === 11 && validarCPF(valor))
+                    : (valor.length === 15 && validarCNS(valor));
             }
             if (valor.length >= 3 && !valido) {
                 this.style.border = '2px solid #ff4d4d';
@@ -1055,11 +1224,9 @@
             salvarCache();
         });
 
-        const tipoAtual = document.getElementById('headerIdTipo').value;
-        atualizarPlaceholder(cpfInput, tipoAtual);
+        atualizarPlaceholder(cpfInput, document.getElementById('headerIdTipo').value);
 
-        const inputs = tr.querySelectorAll('input, select');
-        inputs.forEach(el => {
+        tr.querySelectorAll('input, select').forEach(el => {
             el.addEventListener('input', salvarCache);
             el.addEventListener('change', salvarCache);
         });
@@ -1072,35 +1239,27 @@
     // ================================================================
     function adicionarLinha() {
         const tbody = document.getElementById('tbodyProfissionais');
-        const tr = criarLinha(null);
-        tbody.appendChild(tr);
+        tbody.appendChild(criarLinha(null));
         contadorLinhas++;
         salvarCache();
     }
 
-    // ================================================================
-    // EXCLUSÃO DE LINHA INDIVIDUAL (botão ×)
-    // ================================================================
     function excluirLinha(btn) {
         const tr = btn.closest('tr');
         if (!tr) return;
 
-        // Confirma apenas se a linha tiver dados preenchidos
         const nome = tr.querySelector('.prof-nome')?.value?.trim() || '';
         const cpf  = tr.querySelector('.prof-cpf')?.value?.trim() || '';
-        const temDados = nome !== '' || cpf !== '';
-
-        if (temDados) {
+        if (nome !== '' || cpf !== '') {
             if (!confirm('Esta linha possui dados preenchidos.\nDeseja realmente excluí-la?')) return;
         }
 
         const tbody = document.getElementById('tbodyProfissionais');
         tr.remove();
 
-        // Mantém sempre pelo menos 1 linha vazia
         if (tbody.querySelectorAll('tr').length === 0) {
             contadorLinhas = 1;
-            adicionarLinha(); // já chama salvarCache()
+            adicionarLinha();
         } else {
             renumerarLinhas();
             salvarCache();
@@ -1116,15 +1275,11 @@
         contadorLinhas = linhas.length + 1;
     }
 
-    // ================================================================
-    // EXCLUSÃO DE TODOS OS CADASTROS
-    // ================================================================
     function excluirTodasLinhas() {
         const tbody = document.getElementById('tbodyProfissionais');
         const linhas = tbody.querySelectorAll('tr');
         if (linhas.length === 0) return;
 
-        // Verifica se há dados preenchidos em alguma linha
         let temDados = false;
         linhas.forEach(tr => {
             const nome = tr.querySelector('.prof-nome')?.value?.trim() || '';
@@ -1138,18 +1293,15 @@
 
         tbody.innerHTML = '';
         contadorLinhas = 1;
-        adicionarLinha(); // já chama salvarCache() e mantém 1 linha vazia
+        adicionarLinha();
     }
 
     // ================================================================
-    // ENVIO: INCLUSÃO DIRETA, EXCLUSÃO/ALTERAÇÃO VIA SOLICITAÇÃO
+    // ENVIO
     // ================================================================
     async function enviarDados() {
         const cnes = document.getElementById('cnes').value;
-        if (!cnes) {
-            alert('Por favor, selecione uma unidade antes de enviar.');
-            return;
-        }
+        if (!cnes) { alert('Por favor, selecione uma unidade antes de enviar.'); return; }
 
         const btn = document.getElementById('btnEnviar');
         if (btn.disabled) return;
@@ -1160,9 +1312,7 @@
         const linhas = document.querySelectorAll('#tbodyProfissionais tr');
         const inclusoes = [];
         const solicitacoes = [];
-        let temNome = false;
-        let erro = false;
-        let linhaErro = 0;
+        let temNome = false, erro = false, linhaErro = 0;
 
         for (const tr of linhas) {
             linhaErro++;
@@ -1172,13 +1322,14 @@
             temNome = true;
 
             if (isNomeSuspeito(nome)) {
-                alert(`Linha ${linhaErro}: Nome inválido.\nMotivos possíveis:\n- Menos de 5 caracteres\n- Apenas uma palavra\n- Palavras muito curtas\n- Sequências repetidas (aaaa, abab)\n- Sequências alfabéticas (abc, zyx)\n- Sem vogal ou sem consoante\n- Contém números ou caracteres especiais\n- Nome na lista negra (teste, fulano, etc.)\nPor favor, informe um nome completo e real.`);
-                erro = true;
-                break;
+                alert(`Linha ${linhaErro}: Nome inválido. Informe um nome completo e real.`);
+                erro = true; break;
             }
 
             const cpfRaw = tr.querySelector('.prof-cpf')?.value?.trim() || '';
             const cbo = tr.querySelector('.prof-cbo')?.value || '';
+            const conselho = tr.querySelector('.prof-conselho')?.value || '';
+            const registro = tr.querySelector('.prof-registro')?.value?.trim() || '';
             const vinculo = tr.querySelector('.prof-vinculo')?.value || '';
             const carga = tr.querySelector('.prof-carga')?.value?.trim() || '';
 
@@ -1193,7 +1344,7 @@
                     erro = true; break;
                 }
                 if (!validarCPF(digitos)) {
-                    alert(`Linha ${linhaErro}: CPF inválido. Verifique se não é uma sequência repetida ou falsa.`);
+                    alert(`Linha ${linhaErro}: CPF inválido.`);
                     erro = true; break;
                 }
             } else {
@@ -1202,18 +1353,24 @@
                     erro = true; break;
                 }
                 if (!validarCNS(digitos)) {
-                    alert(`Linha ${linhaErro}: CNS inválido. Verifique se não é uma sequência repetida ou falsa.`);
+                    alert(`Linha ${linhaErro}: CNS inválido.`);
                     erro = true; break;
                 }
             }
 
-            if (!cbo) { alert(`Linha ${linhaErro}: CBO é obrigatório. Selecione um valor.`); erro = true; break; }
-            if (!vinculo) { alert(`Linha ${linhaErro}: Tipo de Vínculo é obrigatório. Selecione um valor.`); erro = true; break; }
-            if (!carga) { alert(`Linha ${linhaErro}: Carga Horária é obrigatória. Preencha o campo.`); erro = true; break; }
+            if (!cbo) { alert(`Linha ${linhaErro}: CBO é obrigatório.`); erro = true; break; }
+            if (!conselho) { alert(`Linha ${linhaErro}: Conselho é obrigatório. Selecione um valor.`); erro = true; break; }
+            if (conselho !== 'Não possui' && !registro) {
+                alert(`Linha ${linhaErro}: Nº do registro é obrigatório para o conselho "${conselho}".`);
+                erro = true; break;
+            }
+            if (!vinculo) { alert(`Linha ${linhaErro}: Tipo de Vínculo é obrigatório.`); erro = true; break; }
+            if (!carga) { alert(`Linha ${linhaErro}: Carga Horária é obrigatória.`); erro = true; break; }
+
+            const getValue = (sel) => tr.querySelector(sel)?.value || '';
 
             if (acao === 'Exclusão' || acao === 'Alteração') {
                 try {
-                    let profissionalExistente = null;
                     const response = await fetch(
                         `${SUPABASE_URL}/rest/v1/${TABLE_PROFISSIONAIS}?cpf=eq.${encodeURIComponent(digitos)}&select=*`,
                         { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } }
@@ -1224,29 +1381,22 @@
                         alert(`Linha ${linhaErro}: Profissional com identificador "${digitos}" não encontrado.`);
                         erro = true; break;
                     }
-                    profissionalExistente = data[0];
-
-                    const getValue = (sel) => { const el = tr.querySelector(sel); return el ? el.value : ''; };
+                    const prof = data[0];
                     let dados = {
-                        cnes: cnes,
-                        nome_profissional: nome,
-                        cpf: digitos,
-                        cbo: cbo,
-                        conselho: getValue('.prof-conselho'),
-                        registro: getValue('.prof-registro'),
+                        cnes, nome_profissional: nome, cpf: digitos, cbo,
+                        conselho, registro,
                         uf_conselho: getValue('.prof-ufconselho'),
                         cargo_funcao: getValue('.prof-cargo'),
-                        tipo_vinculo: vinculo,
-                        carga_horaria: carga,
+                        tipo_vinculo: vinculo, carga_horaria: carga,
                         setor_equipe: getValue('.prof-setor'),
                         created_at: new Date().toISOString(),
                         updated_at: new Date().toISOString()
                     };
                     dados = preencherCamposObrigatorios(dados);
                     solicitacoes.push({
-                        profissional_id: profissionalExistente.id,
+                        profissional_id: prof.id,
                         tipo: acao === 'Exclusão' ? 'delete' : 'update',
-                        dados_antigos: profissionalExistente,
+                        dados_antigos: prof,
                         dados_novos: acao === 'Alteração' ? dados : null,
                         status: 'pendente'
                     });
@@ -1255,18 +1405,12 @@
                     erro = true; break;
                 }
             } else {
-                const getValue = (sel) => { const el = tr.querySelector(sel); return el ? el.value : ''; };
                 let dados = {
-                    cnes: cnes,
-                    nome_profissional: nome,
-                    cpf: digitos,
-                    cbo: cbo,
-                    conselho: getValue('.prof-conselho'),
-                    registro: getValue('.prof-registro'),
+                    cnes, nome_profissional: nome, cpf: digitos, cbo,
+                    conselho, registro,
                     uf_conselho: getValue('.prof-ufconselho'),
                     cargo_funcao: getValue('.prof-cargo'),
-                    tipo_vinculo: vinculo,
-                    carga_horaria: carga,
+                    tipo_vinculo: vinculo, carga_horaria: carga,
                     setor_equipe: getValue('.prof-setor'),
                     created_at: new Date().toISOString(),
                     updated_at: new Date().toISOString()
@@ -1276,13 +1420,8 @@
             }
         }
 
-        if (erro) {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar';
-            return;
-        }
-        if (!temNome || (inclusoes.length === 0 && solicitacoes.length === 0)) {
-            alert('Adicione pelo menos um profissional com nome preenchido.');
+        if (erro || !temNome || (inclusoes.length === 0 && solicitacoes.length === 0)) {
+            if (!erro) alert('Adicione pelo menos um profissional com nome preenchido.');
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar';
             return;
@@ -1299,7 +1438,7 @@
                     if (!response.ok) throw new Error('Erro ao verificar duplicidade.');
                     const data = await response.json();
                     if (data && data.length > 0) {
-                        alert(`O identificador "${inc.cpf}" já está cadastrado para esta unidade. Inclusão não permitida.`);
+                        alert(`O identificador "${inc.cpf}" já está cadastrado para esta unidade.`);
                         erro = true; break;
                     }
                 } catch (error) {
@@ -1317,47 +1456,37 @@
         const headers = {
             'Content-Type': 'application/json',
             'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
         };
 
         let sucessos = 0, erros = [];
 
-        if (inclusoes.length > 0) {
-            const urlInsert = `${SUPABASE_URL}/rest/v1/${TABLE_PROFISSIONAIS}`;
-            for (const registro of inclusoes) {
-                try {
-                    const response = await fetch(urlInsert, {
-                        method: 'POST',
-                        headers: headers,
-                        body: JSON.stringify(registro),
-                    });
-                    if (response.ok) sucessos++;
-                    else { const texto = await response.text(); erros.push(`Inclusão: ${texto.substring(0, 100)}`); }
-                } catch (e) { erros.push(e.message); }
-            }
+        for (const registro of inclusoes) {
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_PROFISSIONAIS}`, {
+                    method: 'POST', headers, body: JSON.stringify(registro)
+                });
+                if (response.ok) sucessos++;
+                else { const texto = await response.text(); erros.push(`Inclusão: ${texto.substring(0, 100)}`); }
+            } catch (e) { erros.push(e.message); }
         }
 
-        if (solicitacoes.length > 0) {
-            const urlSolic = `${SUPABASE_URL}/rest/v1/${TABLE_SOLICITACOES}`;
-            for (const sol of solicitacoes) {
-                try {
-                    const response = await fetch(urlSolic, {
-                        method: 'POST',
-                        headers: headers,
-                        body: JSON.stringify(sol),
-                    });
-                    if (response.ok) sucessos++;
-                    else { const texto = await response.text(); erros.push(`Solicitação: ${texto.substring(0, 100)}`); }
-                } catch (e) { erros.push(e.message); }
-            }
+        for (const sol of solicitacoes) {
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_SOLICITACOES}`, {
+                    method: 'POST', headers, body: JSON.stringify(sol)
+                });
+                if (response.ok) sucessos++;
+                else { const texto = await response.text(); erros.push(`Solicitação: ${texto.substring(0, 100)}`); }
+            } catch (e) { erros.push(e.message); }
         }
 
         if (erros.length > 0) {
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar';
-            let msg = `✅ ${sucessos} operação(ões) concluída(s) com sucesso.`;
-            if (inclusoes.length > 0) msg += `\n${inclusoes.length} inclusão(ões) realizada(s) diretamente.`;
-            if (solicitacoes.length > 0) msg += `\n${solicitacoes.length} solicitação(ões) de exclusão/alteração enviada(s) para aprovação do administrador.`;
+            let msg = `✅ ${sucessos} operação(ões) concluída(s).`;
+            if (inclusoes.length > 0) msg += `\n${inclusoes.length} inclusão(ões).`;
+            if (solicitacoes.length > 0) msg += `\n${solicitacoes.length} solicitação(ões).`;
             msg += `\n\n⚠️ ${erros.length} erro(s):\n${erros.join('\n')}`;
             alert(msg);
         } else {
@@ -1365,7 +1494,7 @@
             btn.disabled = true;
             let msg = `✅ ${sucessos} operação(ões) concluída(s) com sucesso.`;
             if (inclusoes.length > 0) msg += `\n${inclusoes.length} inclusão(ões) realizada(s) diretamente.`;
-            if (solicitacoes.length > 0) msg += `\n${solicitacoes.length} solicitação(ões) de exclusão/alteração enviada(s) para aprovação do administrador.`;
+            if (solicitacoes.length > 0) msg += `\n${solicitacoes.length} solicitação(ões) enviada(s) para aprovação.`;
             alert(msg);
             window.print();
             limparFormulario();
@@ -1373,7 +1502,7 @@
     }
 
     // ================================================================
-    // INICIALIZAÇÃO DO COMBOBOX
+    // COMBOBOX DE UNIDADE
     // ================================================================
     function initCombobox() {
         const selectDisplay = document.getElementById('selectDisplay');
@@ -1390,25 +1519,22 @@
         });
 
         function renderOptions(filter = '') {
-            const lowerFilter = filter.toLowerCase().trim();
+            const lf = filter.toLowerCase().trim();
             let html = '';
             unidades.forEach(u => {
-                const match = lowerFilter === '' ||
-                    u.label.toLowerCase().includes(lowerFilter) ||
-                    u.value.includes(lowerFilter);
-                if (match) html += `<div class="option" data-value="${u.value}">${u.label}</div>`;
+                if (lf === '' || u.label.toLowerCase().includes(lf) || u.value.includes(lf)) {
+                    html += `<div class="option" data-value="${u.value}">${u.label}</div>`;
+                }
             });
             if (html === '') html = '<div class="option disabled" style="color:#999;">Nenhuma unidade encontrada</div>';
             optionsList.innerHTML = html;
             optionsList.querySelectorAll('.option:not(.disabled)').forEach(opt => {
                 opt.addEventListener('click', function() {
-                    const value = this.dataset.value;
-                    const label = this.textContent;
-                    selectDisplay.textContent = label;
-                    selectDisplay.dataset.value = value;
-                    hiddenSelect.value = value;
+                    selectDisplay.textContent = this.textContent;
+                    selectDisplay.dataset.value = this.dataset.value;
+                    hiddenSelect.value = this.dataset.value;
                     dropdown.classList.remove('open');
-                    preencherDadosUnidade(value, label);
+                    preencherDadosUnidade(this.dataset.value);
                 });
             });
         }
@@ -1424,16 +1550,16 @@
         });
 
         document.addEventListener('click', function(e) {
-            const container = document.getElementById('customSelectContainer');
-            if (!container.contains(e.target)) dropdown.classList.remove('open');
+            if (!document.getElementById('customSelectContainer').contains(e.target)) {
+                dropdown.classList.remove('open');
+            }
         });
 
         searchInput.addEventListener('input', function() { renderOptions(this.value); });
-
         searchInput.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
-                const firstOption = optionsList.querySelector('.option:not(.disabled)');
-                if (firstOption) firstOption.click();
+                const first = optionsList.querySelector('.option:not(.disabled)');
+                if (first) first.click();
             }
         });
     }
@@ -1445,12 +1571,11 @@
         document.getElementById('dataEmissao').value = new Date().toISOString().split('T')[0];
         initCombobox();
 
-        const cacheRestaurado = restaurarCache();
-        if (!cacheRestaurado) adicionarLinha();
+        if (!restaurarCache()) adicionarLinha();
 
         document.getElementById('headerIdTipo').addEventListener('change', function() {
             const tipo = this.value;
-            document.querySelectorAll('.prof-cpf').forEach(input => atualizarPlaceholder(input, tipo));
+            document.querySelectorAll('.prof-cpf').forEach(inp => atualizarPlaceholder(inp, tipo));
             salvarCache();
         });
 
@@ -1470,6 +1595,7 @@
     window.enviarDados = enviarDados;
     window.salvarCache = salvarCache;
     window.limparFormulario = limparFormulario;
+    window.toggleRegistro = toggleRegistro;
 </script>
 </body>
 </html>
