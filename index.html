@@ -74,6 +74,41 @@
         .btn-enviar:hover { background:#218838; }
         .btn-enviar:disabled { background:#6c757d; cursor:not-allowed; opacity:0.7; }
 
+        /* ===== BOTÃO EXCLUIR LINHA (×) ===== */
+        button.btn-icon {
+            min-width:auto !important;
+            padding:0 4px !important;
+            background:transparent !important;
+            color:#c00 !important;
+            font-weight:bold !important;
+            font-size:16px !important;
+            border-radius:3px !important;
+            line-height:1 !important;
+            margin-left:3px !important;
+            cursor:pointer !important;
+            opacity:0.7;
+            transition:0.15s;
+        }
+        button.btn-icon:hover {
+            background:#fdd !important;
+            color:#800 !important;
+            opacity:1 !important;
+        }
+        .num-linha {
+            display:inline-block;
+            min-width:14px;
+            font-weight:bold;
+        }
+
+        /* ===== BOTÃO APAGAR TODOS ===== */
+        .btn-limpar {
+            background:#dc3545 !important;
+        }
+        .btn-limpar:hover {
+            background:#a71d2a !important;
+            opacity:1 !important;
+        }
+
         /* ===== RODAPÉ ===== */
         .rodape { border-top:2px solid #003c7d; padding:15px 20px; text-align:center; font-size:clamp(11px,1.4vw,13px); color:#444; background:#f9fafc; line-height:1.6; }
         .rodape strong { color:#003c7d; }
@@ -163,7 +198,7 @@
         @media print {
             .unidade-selector, .regras-container, .acoes, .rodape, .info-versao,
             #customSelectContainer, .seletor-unidade, .busca-container,
-            .diagnostico, .status-conexao, #btnAdicionar, #btnEnviar,
+            .diagnostico, .status-conexao, #btnAdicionar, #btnLimpar, #btnEnviar,
             .btn-excluir-linha, .btn-icon { display:none !important; }
             #tipoUnidade { display:none !important; }
             @page { size:landscape; margin:0.8cm; }
@@ -295,6 +330,7 @@
 
     <div class="acoes">
         <button id="btnAdicionar"><i class="fas fa-user-plus"></i> Adicionar Profissional</button>
+        <button id="btnLimpar" class="btn-limpar"><i class="fas fa-trash-alt"></i> Apagar Todos</button>
         <button class="btn-enviar" id="btnEnviar"><i class="fas fa-paper-plane"></i> Enviar</button>
     </div>
 
@@ -325,9 +361,8 @@
     function isNomeSuspeito(nome) {
         if (!nome || typeof nome !== 'string') return true;
         const str = nome.trim();
-        if (str.length < 5) return true; // mínimo 5 caracteres
+        if (str.length < 5) return true;
 
-        // Lista negra de nomes comuns falsos
         const blacklist = [
             'teste', 'test', 'nulo', 'null', 'vazio', 'fake', 'falso',
             'fulano', 'ciclano', 'beltrano', 'admin', 'administrador',
@@ -337,23 +372,17 @@
         const lower = str.toLowerCase();
         if (blacklist.includes(lower)) return true;
 
-        // Verifica caracteres permitidos: letras, espaços, hífen, apóstrofo e acentos (já mantidos)
-        // Mas permite apenas letras, espaços, hífen, apóstrofo (números e especiais são rejeitados)
         if (!/^[a-zA-ZÀ-ÖØ-öø-ÿ'\- ]+$/.test(str)) return true;
 
-        // Divide em palavras (separadas por espaço)
         const palavras = str.split(/\s+/).filter(p => p.length > 0);
-        if (palavras.length < 2) return true; // precisa de pelo menos 2 partes
-        if (palavras.some(p => p.length < 2)) return true; // cada parte com pelo menos 2 letras
+        if (palavras.length < 2) return true;
+        if (palavras.some(p => p.length < 2)) return true;
 
-        // Normaliza sem acentos e sem espaços para análise de padrões
         const semAcentos = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s/g, '').toLowerCase();
         if (semAcentos.length < 3) return true;
 
-        // 1. Verifica se todos os caracteres são iguais (ex: aaaa, bbbb)
         if (/^(.)\1+$/.test(semAcentos)) return true;
 
-        // 2. Verifica se é uma sequência alfabética crescente ou decrescente (ex: abcdef, zyxwvu)
         let crescente = true, decrescente = true;
         for (let i = 1; i < semAcentos.length; i++) {
             const diff = semAcentos.charCodeAt(i) - semAcentos.charCodeAt(i-1);
@@ -362,14 +391,11 @@
         }
         if (crescente || decrescente) return true;
 
-        // 3. Verifica padrão intercalado repetido (ex: ababab, 121212)
         if (/^(.+?)\1+$/.test(semAcentos)) return true;
 
-        // 4. Verifica variedade de caracteres: pelo menos 3 letras diferentes
         const chars = new Set(semAcentos);
         if (chars.size < 3) return true;
 
-        // 5. Verifica se tem pelo menos uma vogal e uma consoante (evita "aeiou" ou "bcdfg")
         const vogais = /[aeiou]/i;
         const consoantes = /[bcdfghjklmnpqrstvwxyz]/i;
         if (!vogais.test(semAcentos) || !consoantes.test(semAcentos)) return true;
@@ -380,66 +406,38 @@
     // ================================================================
     // VALIDAÇÃO DE CPF E CNS
     // ================================================================
-
-    /**
-     * Verifica se todos os dígitos são iguais
-     */
     function isTodosIguais(numero) {
         return /^(\d)\1+$/.test(numero);
     }
 
-    /**
-     * Verifica se o número é uma sequência crescente ou decrescente simples
-     * Ex: 123456789, 987654321, 0123456789
-     */
     function isSequenciaLinear(numero) {
         const str = String(numero);
         if (str.length < 3) return false;
-        // crescente
         let crescente = true;
         for (let i = 1; i < str.length; i++) {
-            if (parseInt(str[i]) !== (parseInt(str[i-1]) + 1) % 10) {
-                crescente = false;
-                break;
-            }
+            if (parseInt(str[i]) !== (parseInt(str[i-1]) + 1) % 10) { crescente = false; break; }
         }
         if (crescente) return true;
-        // decrescente
         let decrescente = true;
         for (let i = 1; i < str.length; i++) {
-            if (parseInt(str[i]) !== (parseInt(str[i-1]) - 1 + 10) % 10) {
-                decrescente = false;
-                break;
-            }
+            if (parseInt(str[i]) !== (parseInt(str[i-1]) - 1 + 10) % 10) { decrescente = false; break; }
         }
         return decrescente;
     }
 
-    /**
-     * Verifica se o número é suspeito (todos iguais ou sequência linear)
-     */
     function isSequenciaSuspeita(numero) {
         const str = String(numero);
         if (str.length < 3) return false;
         return isTodosIguais(str) || isSequenciaLinear(str);
     }
 
-    /**
-     * Valida CPF (algoritmo + rejeita padrões suspeitos)
-     */
     function validarCPF(cpf) {
         cpf = String(cpf).replace(/\D/g, '');
         if (cpf.length !== 11) return false;
-
-        // Rejeita CPFs com todos os dígitos iguais
         if (isTodosIguais(cpf)) return false;
-
-        // Rejeita CPFs que são sequências lineares (ex: 12345678909)
         if (isSequenciaSuspeita(cpf)) return false;
 
-        // Algoritmo oficial
-        let soma = 0;
-        let resto;
+        let soma = 0, resto;
         for (let i = 1; i <= 9; i++) {
             soma += parseInt(cpf.substring(i-1, i)) * (11 - i);
         }
@@ -455,29 +453,19 @@
         if (resto === 10 || resto === 11) resto = 0;
         if (resto !== parseInt(cpf.substring(10, 11))) return false;
 
-        // Lista de CPFs conhecidos inválidos (usados em testes)
         const invalidos = [
             '01234567890', '12345678909', '00000000000', '11111111111',
             '22222222222', '33333333333', '44444444444', '55555555555',
             '66666666666', '77777777777', '88888888888', '99999999999'
         ];
         if (invalidos.includes(cpf)) return false;
-
         return true;
     }
 
-    /**
-     * Valida CNS (15 dígitos e rejeita padrões suspeitos)
-     * Não há algoritmo oficial, mas podemos checar consistência básica.
-     */
     function validarCNS(cns) {
         cns = String(cns).replace(/\D/g, '');
         if (cns.length !== 15) return false;
-
-        // Rejeita todos iguais ou sequências lineares
         if (isSequenciaSuspeita(cns)) return false;
-
-        // Rejeita alguns padrões comuns de CNS inválido
         const invalidos = [
             '000000000000000', '111111111111111', '222222222222222',
             '333333333333333', '444444444444444', '555555555555555',
@@ -485,7 +473,6 @@
             '999999999999999', '123456789012345', '987654321098765'
         ];
         if (invalidos.includes(cns)) return false;
-
         return true;
     }
 
@@ -612,18 +599,14 @@
     ];
 
     // ================================================================
-    // HTML DAS OPÇÕES DE CBO – SOMENTE ÁREA DA SAÚDE + DIGITADOR
+    // HTML DAS OPÇÕES DE CBO
     // ================================================================
     const CBO_OPTIONS_HTML = `
         <option value="">Selecione o CBO</option>
-
-        <!-- Gerente -->
         <optgroup label="Gerente">
             <option value="1312-10">1312-10 - Gerente de Serviços de saúde</option>
             <option value="2521-05">2521-05 - Administrador</option>
         </optgroup>
-
-        <!-- Médicos -->
         <optgroup label="Médicos">
             <option value="2231-01">2231-01 - Médico acupunturista</option>
             <option value="2231-02">2231-02 - Médico alergista e imunologista</option>
@@ -684,8 +667,6 @@
             <option value="2231-57">2231-57 - Médico urologista</option>
             <option value="2231-62">2231-62 - Médico da estratégia de saúde da família</option>
         </optgroup>
-
-        <!-- Cirurgiões-dentistas -->
         <optgroup label="Cirurgiões-dentistas">
             <option value="2232-04">2232-04 - Cirurgião dentista - auditor</option>
             <option value="2232-08">2232-08 - Cirurgião dentista - clínico geral</option>
@@ -711,8 +692,6 @@
             <option value="2232-88">2232-88 - Cirurgião dentista - odontologia para pacientes com necessidades especiais</option>
             <option value="2232-93">2232-93 - Cirurgião-dentista da estratégia de saúde da família</option>
         </optgroup>
-
-        <!-- Enfermeiros -->
         <optgroup label="Enfermeiros">
             <option value="2235-05">2235-05 - Enfermeiro</option>
             <option value="2235-10">2235-10 - Enfermeiro auditor</option>
@@ -728,14 +707,10 @@
             <option value="2235-60">2235-60 - Enfermeiro sanitarista</option>
             <option value="2235-65">2235-65 - Enfermeiro da estratégia de saúde da família</option>
         </optgroup>
-
-        <!-- Farmacêuticos -->
         <optgroup label="Farmacêuticos">
             <option value="2234-05">2234-05 - Farmacêutico</option>
             <option value="2234-10">2234-10 - Farmacêutico bioquímico</option>
         </optgroup>
-
-        <!-- Fisioterapeutas -->
         <optgroup label="Fisioterapeutas">
             <option value="2236-05">2236-05 - Fisioterapeuta geral</option>
             <option value="2236-25">2236-25 - Fisioterapeuta respiratória</option>
@@ -747,31 +722,21 @@
             <option value="2236-55">2236-55 - Fisioterapeuta esportivo</option>
             <option value="2236-60">2236-60 - Fisioterapeuta do trabalho</option>
         </optgroup>
-
-        <!-- Nutricionistas -->
         <optgroup label="Nutricionistas">
             <option value="2237-05">2237-05 - Dietista</option>
             <option value="2237-10">2237-10 - Nutricionista</option>
         </optgroup>
-
-        <!-- Fonoaudiólogos -->
         <optgroup label="Fonoaudiólogos">
             <option value="2238-10">2238-10 - Fonoaudiólogo</option>
         </optgroup>
-
-        <!-- Terapeutas Ocupacionais -->
         <optgroup label="Terapeutas Ocupacionais">
             <option value="2239-05">2239-05 - Terapeuta ocupacional</option>
             <option value="2239-10">2239-10 - Ortoptista</option>
             <option value="2239-15">2239-15 - Musicoterapeuta</option>
         </optgroup>
-
-        <!-- Veterinários -->
         <optgroup label="Veterinários">
             <option value="2233-05">2233-05 - Médico veterinário</option>
         </optgroup>
-
-        <!-- Psicólogos -->
         <optgroup label="Psicólogos">
             <option value="2515-05">2515-05 - Psicólogo educacional</option>
             <option value="2515-10">2515-10 - Psicólogo clínico</option>
@@ -785,21 +750,15 @@
             <option value="2515-50">2515-50 - Psicanalista</option>
             <option value="2515-55">2515-55 - Psicólogo acupunturista</option>
         </optgroup>
-
-        <!-- Assistentes Sociais -->
         <optgroup label="Assistentes Sociais">
             <option value="2516-05">2516-05 - Assistente social</option>
         </optgroup>
-
-        <!-- Outros Profissionais de Nível Superior na Saúde -->
         <optgroup label="Outros Profissionais de Nível Superior na Saúde">
-            <option value="2231-01">2241-40 - Educador Fisico</option>
+            <option value="2241-40">2241-40 - Educador Fisico</option>
             <option value="2033-20">2033-20 - Pesquisador em saúde coletiva</option>
             <option value="2211-05">2211-05 - Biólogo</option>
             <option value="2212-05">2212-05 - Biomédico</option>
         </optgroup>
-
-        <!-- Técnicos de Enfermagem -->
         <optgroup label="Técnicos de Enfermagem">
             <option value="3222-05">3222-05 - Técnico de enfermagem</option>
             <option value="3222-10">3222-10 - Técnico de enfermagem de terapia intensiva</option>
@@ -812,8 +771,6 @@
             <option value="3222-45">3222-45 - Técnico de enfermagem da estratégia de saúde da família</option>
             <option value="3222-50">3222-50 - Auxiliar de enfermagem da estratégia de saúde da família</option>
         </optgroup>
-
-        <!-- Técnicos de Saúde Bucal -->
         <optgroup label="Técnicos de Saúde Bucal">
             <option value="3224-05">3224-05 - Técnico em saúde bucal</option>
             <option value="3224-10">3224-10 - Protético dentário</option>
@@ -822,8 +779,6 @@
             <option value="3224-25">3224-25 - Técnico em saúde bucal da estratégia de saúde da família</option>
             <option value="3224-30">3224-30 - Auxiliar em saúde bucal da estratégia de saúde da família</option>
         </optgroup>
-
-        <!-- Técnicos em Radiologia e Patologia -->
         <optgroup label="Técnicos em Radiologia e Patologia">
             <option value="3241-05">3241-05 - Técnico em métodos eletrográficos em encefalografia</option>
             <option value="3241-10">3241-10 - Técnico em métodos gráficos em cardiologia</option>
@@ -831,15 +786,11 @@
             <option value="3242-05">3242-05 - Técnico em patologia clínica</option>
             <option value="3242-10">3242-10 - Auxiliar técnico em patologia clínica</option>
         </optgroup>
-
-        <!-- Técnicos em Farmácia -->
         <optgroup label="Técnicos em Farmácia">
             <option value="3251-05">3251-05 - Auxiliar técnico em laboratório de farmácia</option>
             <option value="3251-10">3251-10 - Técnico em laboratório de farmácia</option>
             <option value="3251-15">3251-15 - Técnico em farmácia</option>
         </optgroup>
-
-        <!-- Outros Técnicos de Nível Médio na Saúde -->
         <optgroup label="Outros Técnicos de Nível Médio na Saúde">
             <option value="3221-05">3221-05 - Técnico em acupuntura</option>
             <option value="3221-10">3221-10 - Podólogo</option>
@@ -850,8 +801,6 @@
             <option value="3225-05">3225-05 - Técnico de ortopedia</option>
             <option value="3226-05">3226-05 - Técnico de imobilização ortopédica</option>
         </optgroup>
-
-        <!-- Agentes Comunitários e Apoio -->
         <optgroup label="Agentes Comunitários e Apoio">
             <option value="5151-05">5151-05 - Agente comunitário de saúde</option>
             <option value="5151-10">5151-10 - Atendente de enfermagem</option>
@@ -870,10 +819,8 @@
             <option value="5153-15">5153-15 - Monitor de dependente químico</option>
             <option value="5153-20">5153-20 - Conselheiro tutelar</option>
         </optgroup>
-
-        <!-- Profissionais de Apoio em Saúde (com Digitador) -->
         <optgroup label="Profissionais de Apoio em Saúde">
-            <option value="5121-05">5121-05 - Empregado doméstico nos serviços gerais
+            <option value="5121-05">5121-05 - Empregado doméstico nos serviços gerais</option>
             <option value="3522-10">3522-10 - Agente de saúde publica</option>
             <option value="4110-05">4110-05 - Auxiliar de escritório em geral</option>
             <option value="4110-10">4110-10 - Assistente administrativo</option>
@@ -912,13 +859,9 @@
         return dados;
     }
 
-    // Atualiza o placeholder do campo conforme tipo selecionado
     function atualizarPlaceholder(campo, tipo) {
-        if (tipo === 'CPF') {
-            campo.placeholder = '11 dígitos';
-        } else {
-            campo.placeholder = '15 dígitos';
-        }
+        if (tipo === 'CPF') campo.placeholder = '11 dígitos';
+        else campo.placeholder = '15 dígitos';
     }
 
     // ================================================================
@@ -949,9 +892,7 @@
             });
             const cache = { cnes, cnesLabel, dataEmissao, idTipo, profissionais };
             localStorage.setItem('ficha_cnes_cache', JSON.stringify(cache));
-        } catch (e) {
-            // Ignora erros de cache
-        }
+        } catch (e) { /* ignora */ }
     }
 
     function limparCache() {
@@ -963,9 +904,7 @@
         if (!cacheStr) return false;
         try {
             const cache = JSON.parse(cacheStr);
-            if (cache.dataEmissao) {
-                document.getElementById('dataEmissao').value = cache.dataEmissao;
-            }
+            if (cache.dataEmissao) document.getElementById('dataEmissao').value = cache.dataEmissao;
             if (cache.cnes) {
                 document.getElementById('cnes').value = cache.cnes;
                 document.getElementById('cnes').classList.add('unidade-selecionada');
@@ -975,9 +914,7 @@
                     document.getElementById('tipoUnidade').value = cache.cnes;
                 }
             }
-            if (cache.idTipo) {
-                document.getElementById('headerIdTipo').value = cache.idTipo;
-            }
+            if (cache.idTipo) document.getElementById('headerIdTipo').value = cache.idTipo;
             const tbody = document.getElementById('tbodyProfissionais');
             tbody.innerHTML = '';
             if (cache.profissionais && cache.profissionais.length > 0) {
@@ -1035,7 +972,12 @@
         const setor = dados?.setor || '';
 
         tr.innerHTML = `
-            <td>${num}</td>
+            <td style="text-align:center; white-space:nowrap;">
+                <span class="num-linha">${num}</span>
+                <button type="button" class="btn-excluir-linha btn-icon"
+                        title="Excluir esta linha"
+                        onclick="excluirLinha(this)">×</button>
+            </td>
             <td>
                 <select class="prof-acao" style="background:#fff8d8;border:1.5px solid #003c7d;font-weight:bold;color:#003c7d;">
                     <option value="Inclusão" ${acao === 'Inclusão' ? 'selected' : ''}>Inclusão</option>
@@ -1046,9 +988,7 @@
             <td><input type="text" class="prof-nome" placeholder="Nome completo" style="min-width:170px;" value="${nome}" /></td>
             <td><input type="text" class="prof-cpf" placeholder="11 dígitos" style="min-width:130px;" value="${cpf}" /></td>
             <td>
-                <select class="prof-cbo">
-                    ${CBO_OPTIONS_HTML}
-                </select>
+                <select class="prof-cbo">${CBO_OPTIONS_HTML}</select>
             </td>
             <td><input type="text" class="prof-conselho" placeholder="Conselho" value="${conselho}" /></td>
             <td><input type="text" class="prof-registro" placeholder="Nº Registro" value="${registro}" /></td>
@@ -1078,11 +1018,9 @@
         `;
 
         const cboSelect = tr.querySelector('.prof-cbo');
-        if (cbo) {
-            cboSelect.value = cbo;
-        }
+        if (cbo) cboSelect.value = cbo;
 
-        // --- VALIDAÇÃO DO CAMPO NOME (tempo real) ---
+        // Validação do campo NOME (tempo real)
         const nomeInput = tr.querySelector('.prof-nome');
         nomeInput.addEventListener('input', function() {
             const val = this.value;
@@ -1096,7 +1034,7 @@
             salvarCache();
         });
 
-        // --- VALIDAÇÃO DO CAMPO CPF/CNS (tempo real) ---
+        // Validação do campo CPF/CNS (tempo real)
         const cpfInput = tr.querySelector('.prof-cpf');
         cpfInput.addEventListener('input', function() {
             this.value = apenasNumeros(this.value);
@@ -1104,11 +1042,8 @@
             const tipo = document.getElementById('headerIdTipo').value;
             let valido = false;
             if (valor.length >= 3) {
-                if (tipo === 'CPF') {
-                    valido = (valor.length === 11 && validarCPF(valor));
-                } else {
-                    valido = (valor.length === 15 && validarCNS(valor));
-                }
+                if (tipo === 'CPF') valido = (valor.length === 11 && validarCPF(valor));
+                else valido = (valor.length === 15 && validarCNS(valor));
             }
             if (valor.length >= 3 && !valido) {
                 this.style.border = '2px solid #ff4d4d';
@@ -1120,11 +1055,9 @@
             salvarCache();
         });
 
-        // Atualizar placeholder conforme tipo selecionado no cabeçalho
         const tipoAtual = document.getElementById('headerIdTipo').value;
         atualizarPlaceholder(cpfInput, tipoAtual);
 
-        // Salvar cache em qualquer alteração
         const inputs = tr.querySelectorAll('input, select');
         inputs.forEach(el => {
             el.addEventListener('input', salvarCache);
@@ -1143,6 +1076,69 @@
         tbody.appendChild(tr);
         contadorLinhas++;
         salvarCache();
+    }
+
+    // ================================================================
+    // EXCLUSÃO DE LINHA INDIVIDUAL (botão ×)
+    // ================================================================
+    function excluirLinha(btn) {
+        const tr = btn.closest('tr');
+        if (!tr) return;
+
+        // Confirma apenas se a linha tiver dados preenchidos
+        const nome = tr.querySelector('.prof-nome')?.value?.trim() || '';
+        const cpf  = tr.querySelector('.prof-cpf')?.value?.trim() || '';
+        const temDados = nome !== '' || cpf !== '';
+
+        if (temDados) {
+            if (!confirm('Esta linha possui dados preenchidos.\nDeseja realmente excluí-la?')) return;
+        }
+
+        const tbody = document.getElementById('tbodyProfissionais');
+        tr.remove();
+
+        // Mantém sempre pelo menos 1 linha vazia
+        if (tbody.querySelectorAll('tr').length === 0) {
+            contadorLinhas = 1;
+            adicionarLinha(); // já chama salvarCache()
+        } else {
+            renumerarLinhas();
+            salvarCache();
+        }
+    }
+
+    function renumerarLinhas() {
+        const linhas = document.querySelectorAll('#tbodyProfissionais tr');
+        linhas.forEach((tr, idx) => {
+            const span = tr.querySelector('.num-linha');
+            if (span) span.textContent = idx + 1;
+        });
+        contadorLinhas = linhas.length + 1;
+    }
+
+    // ================================================================
+    // EXCLUSÃO DE TODOS OS CADASTROS
+    // ================================================================
+    function excluirTodasLinhas() {
+        const tbody = document.getElementById('tbodyProfissionais');
+        const linhas = tbody.querySelectorAll('tr');
+        if (linhas.length === 0) return;
+
+        // Verifica se há dados preenchidos em alguma linha
+        let temDados = false;
+        linhas.forEach(tr => {
+            const nome = tr.querySelector('.prof-nome')?.value?.trim() || '';
+            const cpf  = tr.querySelector('.prof-cpf')?.value?.trim() || '';
+            if (nome !== '' || cpf !== '') temDados = true;
+        });
+
+        if (temDados) {
+            if (!confirm('⚠️ Deseja realmente APAGAR TODOS os cadastros preenchidos?\nEsta ação não pode ser desfeita.')) return;
+        }
+
+        tbody.innerHTML = '';
+        contadorLinhas = 1;
+        adicionarLinha(); // já chama salvarCache() e mantém 1 linha vazia
     }
 
     // ================================================================
@@ -1175,19 +1171,8 @@
             if (nome === '') continue;
             temNome = true;
 
-            // --- VALIDAÇÃO DO NOME (mais segura) ---
             if (isNomeSuspeito(nome)) {
-                alert(`Linha ${linhaErro}: Nome inválido. 
-                Motivos possíveis:
-                - Menos de 5 caracteres
-                - Apenas uma palavra
-                - Palavras muito curtas
-                - Sequências repetidas (aaaa, abab)
-                - Sequências alfabéticas (abc, zyx)
-                - Sem vogal ou sem consoante
-                - Contém números ou caracteres especiais
-                - Nome na lista negra (teste, fulano, etc.)
-                Por favor, informe um nome completo e real.`);
+                alert(`Linha ${linhaErro}: Nome inválido.\nMotivos possíveis:\n- Menos de 5 caracteres\n- Apenas uma palavra\n- Palavras muito curtas\n- Sequências repetidas (aaaa, abab)\n- Sequências alfabéticas (abc, zyx)\n- Sem vogal ou sem consoante\n- Contém números ou caracteres especiais\n- Nome na lista negra (teste, fulano, etc.)\nPor favor, informe um nome completo e real.`);
                 erro = true;
                 break;
             }
@@ -1197,52 +1182,34 @@
             const vinculo = tr.querySelector('.prof-vinculo')?.value || '';
             const carga = tr.querySelector('.prof-carga')?.value?.trim() || '';
 
-            // --- VALIDAÇÃO DO IDENTIFICADOR (CPF ou CNS) ---
             const digitos = apenasNumeros(cpfRaw);
             if (!cpfRaw || digitos.length === 0) {
                 alert(`Linha ${linhaErro}: O campo de identificação é obrigatório.`);
-                erro = true;
-                break;
+                erro = true; break;
             }
             if (idTipo === 'CPF') {
                 if (digitos.length !== 11) {
                     alert(`Linha ${linhaErro}: CPF deve ter 11 dígitos. (${digitos.length} dígitos inseridos)`);
-                    erro = true;
-                    break;
+                    erro = true; break;
                 }
                 if (!validarCPF(digitos)) {
                     alert(`Linha ${linhaErro}: CPF inválido. Verifique se não é uma sequência repetida ou falsa.`);
-                    erro = true;
-                    break;
+                    erro = true; break;
                 }
-            } else { // CNS
+            } else {
                 if (digitos.length !== 15) {
                     alert(`Linha ${linhaErro}: CNS deve ter 15 dígitos. (${digitos.length} dígitos inseridos)`);
-                    erro = true;
-                    break;
+                    erro = true; break;
                 }
                 if (!validarCNS(digitos)) {
                     alert(`Linha ${linhaErro}: CNS inválido. Verifique se não é uma sequência repetida ou falsa.`);
-                    erro = true;
-                    break;
+                    erro = true; break;
                 }
             }
 
-            if (!cbo) {
-                alert(`Linha ${linhaErro}: CBO é obrigatório. Selecione um valor.`);
-                erro = true;
-                break;
-            }
-            if (!vinculo) {
-                alert(`Linha ${linhaErro}: Tipo de Vínculo é obrigatório. Selecione um valor.`);
-                erro = true;
-                break;
-            }
-            if (!carga) {
-                alert(`Linha ${linhaErro}: Carga Horária é obrigatória. Preencha o campo.`);
-                erro = true;
-                break;
-            }
+            if (!cbo) { alert(`Linha ${linhaErro}: CBO é obrigatório. Selecione um valor.`); erro = true; break; }
+            if (!vinculo) { alert(`Linha ${linhaErro}: Tipo de Vínculo é obrigatório. Selecione um valor.`); erro = true; break; }
+            if (!carga) { alert(`Linha ${linhaErro}: Carga Horária é obrigatória. Preencha o campo.`); erro = true; break; }
 
             if (acao === 'Exclusão' || acao === 'Alteração') {
                 try {
@@ -1255,8 +1222,7 @@
                     const data = await response.json();
                     if (!data || data.length === 0) {
                         alert(`Linha ${linhaErro}: Profissional com identificador "${digitos}" não encontrado.`);
-                        erro = true;
-                        break;
+                        erro = true; break;
                     }
                     profissionalExistente = data[0];
 
@@ -1286,8 +1252,7 @@
                     });
                 } catch (error) {
                     alert(`Linha ${linhaErro}: ${error.message}`);
-                    erro = true;
-                    break;
+                    erro = true; break;
                 }
             } else {
                 const getValue = (sel) => { const el = tr.querySelector(sel); return el ? el.value : ''; };
@@ -1335,13 +1300,11 @@
                     const data = await response.json();
                     if (data && data.length > 0) {
                         alert(`O identificador "${inc.cpf}" já está cadastrado para esta unidade. Inclusão não permitida.`);
-                        erro = true;
-                        break;
+                        erro = true; break;
                     }
                 } catch (error) {
                     alert(`Erro ao verificar duplicidade: ${error.message}`);
-                    erro = true;
-                    break;
+                    erro = true; break;
                 }
             }
             if (erro) {
@@ -1357,8 +1320,7 @@
             'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
         };
 
-        let sucessos = 0,
-            erros = [];
+        let sucessos = 0, erros = [];
 
         if (inclusoes.length > 0) {
             const urlInsert = `${SUPABASE_URL}/rest/v1/${TABLE_PROFISSIONAIS}`;
@@ -1370,13 +1332,8 @@
                         body: JSON.stringify(registro),
                     });
                     if (response.ok) sucessos++;
-                    else {
-                        const texto = await response.text();
-                        erros.push(`Inclusão: ${texto.substring(0, 100)}`);
-                    }
-                } catch (e) {
-                    erros.push(e.message);
-                }
+                    else { const texto = await response.text(); erros.push(`Inclusão: ${texto.substring(0, 100)}`); }
+                } catch (e) { erros.push(e.message); }
             }
         }
 
@@ -1390,13 +1347,8 @@
                         body: JSON.stringify(sol),
                     });
                     if (response.ok) sucessos++;
-                    else {
-                        const texto = await response.text();
-                        erros.push(`Solicitação: ${texto.substring(0, 100)}`);
-                    }
-                } catch (e) {
-                    erros.push(e.message);
-                }
+                    else { const texto = await response.text(); erros.push(`Solicitação: ${texto.substring(0, 100)}`); }
+                } catch (e) { erros.push(e.message); }
             }
         }
 
@@ -1444,13 +1396,9 @@
                 const match = lowerFilter === '' ||
                     u.label.toLowerCase().includes(lowerFilter) ||
                     u.value.includes(lowerFilter);
-                if (match) {
-                    html += `<div class="option" data-value="${u.value}">${u.label}</div>`;
-                }
+                if (match) html += `<div class="option" data-value="${u.value}">${u.label}</div>`;
             });
-            if (html === '') {
-                html = '<div class="option disabled" style="color:#999;">Nenhuma unidade encontrada</div>';
-            }
+            if (html === '') html = '<div class="option disabled" style="color:#999;">Nenhuma unidade encontrada</div>';
             optionsList.innerHTML = html;
             optionsList.querySelectorAll('.option:not(.disabled)').forEach(opt => {
                 opt.addEventListener('click', function() {
@@ -1477,21 +1425,15 @@
 
         document.addEventListener('click', function(e) {
             const container = document.getElementById('customSelectContainer');
-            if (!container.contains(e.target)) {
-                dropdown.classList.remove('open');
-            }
+            if (!container.contains(e.target)) dropdown.classList.remove('open');
         });
 
-        searchInput.addEventListener('input', function() {
-            renderOptions(this.value);
-        });
+        searchInput.addEventListener('input', function() { renderOptions(this.value); });
 
         searchInput.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 const firstOption = optionsList.querySelector('.option:not(.disabled)');
-                if (firstOption) {
-                    firstOption.click();
-                }
+                if (firstOption) firstOption.click();
             }
         });
     }
@@ -1504,17 +1446,11 @@
         initCombobox();
 
         const cacheRestaurado = restaurarCache();
-        if (!cacheRestaurado) {
-            adicionarLinha();
-        }
+        if (!cacheRestaurado) adicionarLinha();
 
-        // Atualizar placeholder de todos os campos ao mudar o tipo no cabeçalho
         document.getElementById('headerIdTipo').addEventListener('change', function() {
             const tipo = this.value;
-            const inputs = document.querySelectorAll('.prof-cpf');
-            inputs.forEach(input => {
-                atualizarPlaceholder(input, tipo);
-            });
+            document.querySelectorAll('.prof-cpf').forEach(input => atualizarPlaceholder(input, tipo));
             salvarCache();
         });
 
@@ -1523,10 +1459,14 @@
         document.getElementById('dataEmissao').addEventListener('change', salvarCache);
 
         document.getElementById('btnAdicionar').addEventListener('click', adicionarLinha);
+        document.getElementById('btnLimpar').addEventListener('click', excluirTodasLinhas);
         document.getElementById('btnEnviar').addEventListener('click', enviarDados);
     };
 
+    // Exposição global
     window.adicionarLinha = adicionarLinha;
+    window.excluirLinha = excluirLinha;
+    window.excluirTodasLinhas = excluirTodasLinhas;
     window.enviarDados = enviarDados;
     window.salvarCache = salvarCache;
     window.limparFormulario = limparFormulario;
